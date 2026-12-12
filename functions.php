@@ -1335,8 +1335,7 @@ function string_to_int8($string)
 function get_topSlider($postIds = array(), $type = false)
 {
     global $carousels_attrs, $carousels_contents;
-    if ($type) {
-    } else {
+    if (!$type) {
         return false;
     }
     if (gettype($postIds) == "array") {
@@ -1371,8 +1370,7 @@ function get_topSlider($postIds = array(), $type = false)
 function get_gallery_slider($postId = 0, $type = false)
 {
     global $carousels_attrs, $carousels_contents;
-    if ($type) {
-    } else {
+    if (!$type) {
         return false;
     }
     if ($postId) {
