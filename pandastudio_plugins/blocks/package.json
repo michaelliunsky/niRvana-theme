@@ -11,7 +11,7 @@
 		"check-engines": "wp-scripts check-engines"
 	},
 	"devDependencies": {
-		"@wordpress/scripts": "^30.6.0",
-		"@wordpress/server-side-render": "^6.28.0"
+		"@wordpress/scripts": "^37.3.0",
+		"@wordpress/server-side-render": "^7.3.0"
 	}
 }
