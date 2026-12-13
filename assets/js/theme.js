@@ -243,7 +243,7 @@ new jQVue({
               var w = y.getContext("2d");
               w.drawImage(o, 0, 0, g, v, 0, 0, 100, b);
               var k = $(window).width() < 768 ? 6 : 3;
-              StackBlur.canvasRGB(y, 0, 0, o.width, o.height, k), m = y.toDataURL()
+              StackBlur.canvasRGB(y, 0, 0, 100, b, k), m = y.toDataURL()
             }
             $(i[e]).each(function(e, t) {
               $(t).data("background-color", f), $(t).data("main-color", c), m && $(t).data("background-image", m)
