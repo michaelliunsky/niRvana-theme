@@ -446,12 +446,14 @@ function pf_faq($query)
             's' => '',
             'posts_per_page' => _opt('faq_showposts', 5) ,
             'orderby' => 'rand',
+            'has_password' => false,
         );
     } else {
         $args = array(
             'post_type' => 'faq',
             's' => $query,
-            'posts_per_page' => _opt('faq_showposts', 5)
+            'posts_per_page' => _opt('faq_showposts', 5),
+            'has_password' => false,
         );
     }
     $id_arr = array();
