@@ -1375,7 +1375,6 @@ function get_topSlider($postIds = array(), $type = false)
                 "head_img" => get_post_meta($pid, "文章横幅图", true) ,
                 "cover_img" => get_the_post_thumbnail_url($pid) ,
                 "title" => get_the_title($pid) ,
-                "description" => get_the_description($pid) ,
                 "category" => get_category_text($pid, $isFullCategory, $fullCategorySeparate)
             );
         }
