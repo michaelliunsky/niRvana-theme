@@ -46,8 +46,16 @@ function auto_post_link($content)
 {
     global $post;
     $pattern = '/<img\b([^>]*\bsrc=(["\'])(.*?)\2[^>]*)>/i';
-    $replacement = '<a href="$3">$0</a>';
-    return preg_replace($pattern, $replacement, $content);
+    $parts = preg_split('/(<a\b[^>]*>.*?<\/a>)/is', $content, -1, PREG_SPLIT_DELIM_CAPTURE);
+    if ($parts === false) {
+        return $content;
+    }
+    foreach ($parts as $i => $part) {
+        if ($i % 2 === 0) {
+            $parts[$i] = preg_replace($pattern, '<a href="$3">$0</a>', $part);
+        }
+    }
+    return implode('', $parts);
 }
 add_filter('the_content', 'auto_post_link', 0);
 //预计阅读时间
