@@ -599,8 +599,7 @@ function SimPaled_send_email($parent_id, $comment)
     $parent_comment = get_comment($parent_id);
     $author_email = $comment->comment_author_email;
     $to = trim($parent_comment->comment_author_email);
-    $spam_confirmed = $comment->comment_approved;
-    if ($spam_confirmed != 'spam' && $to != $admin_email && $to != $author_email) {
+    if ($comment->comment_approved == '1' && $to != $admin_email && $to != $author_email) {
         $wp_email = 'no-reply@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME']));
         $subject = '您在 [' . get_option("blogname") . '] 的留言有了回复';
         $message = '<div style="background-color:#eef2fa;border:1px solid #d8e3e8;color:#111;padding:0 15px;-moz-border-radius:5px;-webkit-border-radius:5px;-khtml-border-radius:5px;">
