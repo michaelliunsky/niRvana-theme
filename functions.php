@@ -1373,6 +1373,9 @@ function get_gallery_slider($postId = 0, $type = false)
     if (!$type) {
         return false;
     }
+    if ($postId && post_password_required($postId)) {
+        return false;
+    }
     if ($postId) {
         $carousels_contents = array();
         $gallery_images = get_post_meta($postId, 'gallery_images', true);
@@ -1429,6 +1432,9 @@ if (!function_exists('utf8Substr')) {
 function get_the_description($pid, $trim_words = 150)
 {
     $post = get_post($pid);
+    if (post_password_required($post)) {
+        return htmlspecialchars('此内容受密码保护，请输入密码后查看。');
+    }
     if (get_post_meta($post->ID, 'description', true)) {
         $description = get_post_meta($post->ID, 'description', true);
     }
