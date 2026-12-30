@@ -1347,10 +1347,19 @@ function string_to_int8($string)
     }
     return $result;
 }
+function pf_slider_template_path($type)
+{
+    if (!is_string($type) || !preg_match('/^[a-z0-9-]+$/', $type)) {
+        return false;
+    }
+    $file = __DIR__ . '/assets/template/slider-' . $type . '.php';
+    return is_file($file) ? $file : false;
+}
 function get_topSlider($postIds = array(), $type = false)
 {
     global $carousels_attrs, $carousels_contents;
-    if (!$type) {
+    $template = pf_slider_template_path($type);
+    if (!$template) {
         return false;
     }
     if (gettype($postIds) == "array") {
@@ -1380,12 +1389,13 @@ function get_topSlider($postIds = array(), $type = false)
     _opt('carousels_show_anchor') ? $carousels_attrs .= " show-anchor" : '';
     _opt('carousels_allow_keyboard') ? $carousels_attrs .= " allow-keyboard" : '';
     _opt('carousels_allow_swipe') ? $carousels_attrs .= " allow-swipe" : '';
-    include('assets/template/slider-' . $type . '.php');
+    include($template);
 }
 function get_gallery_slider($postId = 0, $type = false)
 {
     global $carousels_attrs, $carousels_contents;
-    if (!$type) {
+    $template = pf_slider_template_path($type);
+    if (!$template) {
         return false;
     }
     if ($postId && post_password_required($postId)) {
@@ -1414,7 +1424,7 @@ function get_gallery_slider($postId = 0, $type = false)
     _opt('carousels_show_anchor') ? $carousels_attrs .= " show-anchor" : '';
     _opt('carousels_allow_keyboard') ? $carousels_attrs .= " allow-keyboard" : '';
     _opt('carousels_allow_swipe') ? $carousels_attrs .= " allow-swipe" : '';
-    include('assets/template/slider-' . $type . '.php');
+    include($template);
 }
 function get_category_text($pid, $showFull = false, $separate = ' / ')
 {
