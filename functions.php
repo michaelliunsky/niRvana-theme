@@ -46,8 +46,16 @@ function auto_post_link($content)
 {
     global $post;
     $pattern = '/<img\b([^>]*\bsrc=(["\'])(.*?)\2[^>]*)>/i';
-    $replacement = '<a href="$3">$0</a>';
-    return preg_replace($pattern, $replacement, $content);
+    $parts = preg_split('/(<a\b[^>]*>.*?<\/a>)/is', $content, -1, PREG_SPLIT_DELIM_CAPTURE);
+    if ($parts === false) {
+        return $content;
+    }
+    foreach ($parts as $i => $part) {
+        if ($i % 2 === 0) {
+            $parts[$i] = preg_replace($pattern, '<a href="$3">$0</a>', $part);
+        }
+    }
+    return implode('', $parts);
 }
 add_filter('the_content', 'auto_post_link', 0);
 //预计阅读时间
@@ -247,7 +255,7 @@ function frontend_opts()
         'is_user_loggedin' => is_user_logged_in() ,
         'cmt_req_name_email' => _opt('require_name_email') ,
         'cmt_req_name_email_title' => _opt('cmt_req_name_email_title', '* 昵称与邮箱为必填项') ,
-        'cmt_action_url' => esc_url(home_url('/')) . 'wp-comments-post.php',
+        'cmt_action_url' => esc_url(site_url('wp-comments-post.php')),
         'chat_nodata' => _opt('faq_nodata') ,
         'enable_highlightjs' => _opt('enable_highlightjs') ,
     );
@@ -599,9 +607,8 @@ function SimPaled_send_email($parent_id, $comment)
     $parent_comment = get_comment($parent_id);
     $author_email = $comment->comment_author_email;
     $to = trim($parent_comment->comment_author_email);
-    $spam_confirmed = $comment->comment_approved;
-    if ($spam_confirmed != 'spam' && $to != $admin_email && $to != $author_email) {
-        $wp_email = 'no-reply@' . preg_replace('#^www\.#', '', strtolower($_SERVER['SERVER_NAME']));
+    if ($comment->comment_approved == '1' && $to != $admin_email && $to != $author_email) {
+        $wp_email = 'no-reply@' . preg_replace('#^www\.#', '', strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST)));
         $subject = '您在 [' . get_option("blogname") . '] 的留言有了回复';
         $message = '<div style="background-color:#eef2fa;border:1px solid #d8e3e8;color:#111;padding:0 15px;-moz-border-radius:5px;-webkit-border-radius:5px;-khtml-border-radius:5px;">
 <p>' . trim(get_comment($parent_id)->comment_author) . ', 您好!</p>
@@ -1186,31 +1193,28 @@ function pf_random_tag_and_class()
 }
 function dirty_data()
 {
-    $anti_copy_pattern = _opt('anti_copy_pattern', ['']);
-    foreach ($anti_copy_pattern as $k => $v) {
-        $texts[] = $v['pattern']; // 用户自定义
+    $anti_copy_pattern = _opt('anti_copy_pattern', array());
+    $texts = array();
+    if (is_array($anti_copy_pattern)) {
+        foreach ($anti_copy_pattern as $v) {
+            if (is_array($v) && isset($v['pattern']) && $v['pattern'] !== '') {
+                $texts[] = $v['pattern']; // 用户自定义
+            }
+        }
     }
-    $frequency = _opt('anti_copy_times', 0);
-    $insert = [];
+    $frequency = (int) _opt('anti_copy_times', 0);
+    $insert = array();
+    if (empty($texts) || $frequency < 1) {
+        return $insert;
+    }
     for ($i = 0; $i < $frequency; $i++) {
         $tag_and_class = pf_random_tag_and_class(); //随机 tag 和 class
         $tag = $tag_and_class['tag'];
         $class = $tag_and_class['class'];
-        $text = $texts[array_rand($texts, 1) ];
+        $text = $texts[array_rand($texts)];
         $insert[] = '<' . $tag . ' class="' . $class . '">' . $text . '</' . $tag . '>';
     }
     return $insert;
-} /*
- * 允许插入的位置
- * 返回位置 int
-*/
-function allow_key($len, $delay)
-{
-    $key = rand(0, $len);
-    if (in_array($key, $delay)) {
-        $key = allow_key($len, $delay);
-    }
-    return $key;
 } /*
  * 随机插入到文章中
 */
@@ -1220,9 +1224,16 @@ function pf_insert_rand($content)
     if (!(is_single() && is_main_query())) {
         return $content;
     }
+    $insert = dirty_data();
+    if (empty($insert)) {
+        return $content;
+    }
     preg_match_all("/[\x01-\x7f]|[\xe0-\xef][\x80-\xbf]{2}/", $content, $match);
     $match = $match[0];
     $len = count($match, 0);
+    if ($len < 1) {
+        return $content;
+    }
     $delay = [];
     $add = 0;
     foreach ($match as $k => $v) {
@@ -1237,39 +1248,35 @@ function pf_insert_rand($content)
         };
     }
     foreach ($match as $k => $v) {
-        if ($v == '<' && $match[$k + 1] == 'p' && $match[$k + 2] == 'r' && $match[$k + 3] == 'e') {
+        if ($v == '<' && ($match[$k + 1] ?? '') == 'p' && ($match[$k + 2] ?? '') == 'r' && ($match[$k + 3] ?? '') == 'e') {
             $add = 1;
         };
         if ($add == 1) {
             $delay[] = $k;
         };
-        if ($v == '>' && $match[$k - 1] == 'e' && $match[$k - 2] == 'r' && $match[$k - 3] == 'p') {
+        if ($v == '>' && ($match[$k - 1] ?? '') == 'e' && ($match[$k - 2] ?? '') == 'r' && ($match[$k - 3] ?? '') == 'p') {
             $add = 0;
         };
     }
     foreach ($match as $k => $v) {
-        if ($v == '<' && $match[$k + 1] == 'b' && $match[$k + 2] == 'u' && $match[$k + 3] == 't') {
+        if ($v == '<' && ($match[$k + 1] ?? '') == 'b' && ($match[$k + 2] ?? '') == 'u' && ($match[$k + 3] ?? '') == 't') {
             $add = 1;
         };
         if ($add == 1) {
             $delay[] = $k;
         };
-        if ($v == '>' && $match[$k - 1] == 't' && $match[$k - 2] == 'u' && $match[$k - 3] == 'b') {
+        if ($v == '>' && ($match[$k - 1] ?? '') == 't' && ($match[$k - 2] ?? '') == 'u' && ($match[$k - 3] ?? '') == 'b') {
             $add = 0;
         };
     }
-    $insert = dirty_data();
-    if (is_array($insert)) {
-        foreach ($insert as $k => $v) {
-            $key = allow_key($len - 1, $delay);
-            $match[$key] .= $insert[$k];
-        }
-    } else {
-        $key = allow_key($len - 1, $delay);
-        $match[$key] .= $insert;
+    $allowed = array_values(array_diff(range(0, $len - 1), $delay));
+    if (empty($allowed)) {
+        return $content;
     }
-    $result = implode('', $match);
-    return $result;
+    foreach ($insert as $v) {
+        $match[$allowed[array_rand($allowed)]] .= $v;
+    }
+    return implode('', $match);
 }
 if (_opt('anti_copy') == 'checked') {
     if (_opt('anti_copy_pass_seo') == 'checked') {
@@ -1373,6 +1380,9 @@ function get_gallery_slider($postId = 0, $type = false)
     if (!$type) {
         return false;
     }
+    if ($postId && post_password_required($postId)) {
+        return false;
+    }
     if ($postId) {
         $carousels_contents = array();
         $gallery_images = get_post_meta($postId, 'gallery_images', true);
@@ -1429,6 +1439,9 @@ if (!function_exists('utf8Substr')) {
 function get_the_description($pid, $trim_words = 150)
 {
     $post = get_post($pid);
+    if (post_password_required($post)) {
+        return htmlspecialchars('此内容受密码保护，请输入密码后查看。');
+    }
     if (get_post_meta($post->ID, 'description', true)) {
         $description = get_post_meta($post->ID, 'description', true);
     }
