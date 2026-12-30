@@ -51,16 +51,14 @@ get_topSlider( $cpids, _opt( 'frontpage_carousels_type' ) );
 		<div class="<?php echo $leftClass; ?>">
 			<?php
 			global $nav_category_list_type;
-			$nav_category_list_type = _opt( 'frontpage_postlist_type', 'lists' );
-			if ( $nav_category_list_type === 'cards-tag' ) {
-				$nav_category_list_type = 'cards';
-			}
+			$listType = _opt( 'frontpage_postlist_type', 'lists' );
+			$list_view = pf_post_list_view( $listType );
+			$nav_category_list_type = $list_view['nav'];
 			include 'assets/template/nav-category.php';
 			?>
 			<div class="col-xs-12">
 				<div class="row">
-					<?php $listType = _opt( 'frontpage_postlist_type', 'lists' ); ?>
-					<div class="row postLists <?php echo $listType === 'cards-tag' ? 'cards-tag cards' : $listType; ?> <?php echo ( _opt( 'enable_post_list_waterfall' ) ? 'waterfall' : '' ); ?>" height-to="sidebar">
+					<div class="row postLists <?php echo $list_view['class']; ?> <?php echo ( _opt( 'enable_post_list_waterfall' ) ? 'waterfall' : '' ); ?>" height-to="sidebar">
 						<?php
 						$newest_num = intval( get_option( 'frontpage_postlist_newest_num' ) );
 						$like_num = intval( get_option( 'frontpage_postlist_like_num' ) );
@@ -164,7 +162,7 @@ get_topSlider( $cpids, _opt( 'frontpage_carousels_type' ) );
 							setup_postdata( $post );
 							?>
 							<div class="col-xxs-6 col-xs-4 col-lg-3 post-card-wrapper">
-								<?php include $listType === 'cards-tag' ? 'assets/template/postlist-post-thumbnailtag.php' : 'assets/template/postlist-post.php'; ?>
+								<?php include $list_view['template']; ?>
 							</div>
 							<?php
 						}
@@ -230,7 +228,7 @@ get_topSlider( $cpids, _opt( 'frontpage_carousels_type' ) );
 						$query_posts->the_post();
 						?>
 						<div class="col-xxs-6 col-xs-4 col-md-3 post-card-wrapper">
-							<?php include $listType === 'cards-tag' ? 'assets/template/postlist-post-thumbnailtag.php' : 'assets/template/postlist-post.php'; ?>
+							<?php include $list_view['template']; ?>
 						</div>
 						<?php
 					}

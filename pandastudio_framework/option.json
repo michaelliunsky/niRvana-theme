@@ -1047,6 +1047,11 @@
                 "label": "卡片显示",
                 "value": "cards",
                 "description": ""
+              },
+              {
+                "label": "卡片-角标",
+                "value": "cards-tag",
+                "description": ""
               }
             ],
             "name": "type",
