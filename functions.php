@@ -682,9 +682,18 @@ function add_cookies_for_reply($commentdata)
 {
     $email = $commentdata['comment_author_email'];
     if ($email) {
-        $expire = time() + 99999999;
-        $domain = ($_SERVER['HTTP_HOST'] != 'localhost') ? $_SERVER['HTTP_HOST'] : false;
-        setcookie('current_user_email', $email, $expire, '/', $domain);
+        $domain = (isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] != 'localhost') ? $_SERVER['HTTP_HOST'] : false;
+        $cookie_options = array(
+            'expires'  => time() + 99999999,
+            'path'     => '/',
+            'secure'   => is_ssl(),
+            'httponly' => true,
+            'samesite' => 'Lax',
+        );
+        if ($domain) {
+            $cookie_options['domain'] = $domain;
+        }
+        setcookie('current_user_email', $email, $cookie_options);
     }
     return $commentdata;
 }
