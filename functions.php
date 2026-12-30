@@ -495,7 +495,7 @@ register_nav_menus(array(
 function set_cache($name, $data, $expire)
 {
     $allCache = get_option('pd_cache');
-    if (!$allCache) {
+    if (!is_array($allCache)) {
         $allCache = array();
     }
     $allCache[$name] = array(
@@ -507,24 +507,21 @@ function set_cache($name, $data, $expire)
 function get_cache($name)
 {
     $allCache = get_option('pd_cache');
-    if (!$allCache) {
+    if (!is_array($allCache) || !isset($allCache[$name]['expire'])) {
         return false;
     }
-    if (!$allCache[$name]) {
-        return false;
-    } else {
-        $time = $allCache[$name]['expire'];
-        if ($time > time()) {
-            return $allCache[$name]['data'];
-        } else {
-            del_cache($name);
-            return false;
-        }
+    if ($allCache[$name]['expire'] > time()) {
+        return isset($allCache[$name]['data']) ? $allCache[$name]['data'] : false;
     }
+    del_cache($name);
+    return false;
 }
 function del_cache($name)
 {
     $allCache = get_option('pd_cache');
+    if (!is_array($allCache) || !isset($allCache[$name])) {
+        return;
+    }
     unset($allCache[$name]);
     update_option('pd_cache', $allCache);
 }
