@@ -146,13 +146,13 @@ function niRvana_archives_list()
             $output .= '</ul>';
         }
         $output .= '</div>';
-        update_option('niRvana_db_cache_archives_list', $output);
+        update_option('niRvana_db_cache_archives_list', $output, false);
     }
     echo $output;
 }
 function clear_db_cache_archives_list()
 {
-    update_option('niRvana_db_cache_archives_list', '');
+    update_option('niRvana_db_cache_archives_list', '', false);
 }
 add_action('save_post', 'clear_db_cache_archives_list');
 add_action('comment_post', 'clear_db_cache_archives_list');
