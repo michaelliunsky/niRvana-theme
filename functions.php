@@ -191,7 +191,9 @@ function check_footer_copyright()
         add_action('admin_notices', 'alert_footer_copyright_changed');
     }
 }
-check_footer_copyright();
+if (is_admin()) {
+    check_footer_copyright();
+}
 //引入主题文件
 include('production.php');
 //自定义标题
