@@ -647,10 +647,10 @@ function panda_seo()
         $seo_description = get_option('seo_site_description');
     }
     if ($seo_keywords != '') {
-        echo '<meta name="keywords" content="' . $seo_keywords . '" />';
+        echo '<meta name="keywords" content="' . esc_attr($seo_keywords) . '" />';
     }
     if ($seo_description != '') {
-        echo '<meta name="description" content="' . $seo_description . '" />';
+        echo '<meta name="description" content="' . esc_attr($seo_description) . '" />';
     }
 }
 if (get_option('enable_meta_seo')) {
