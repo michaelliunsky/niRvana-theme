@@ -78,7 +78,7 @@ new jQVue({
       e.make_masonry()
     });
     try {
-      baiduAudio.getToken()
+      "undefined" != typeof baiduAudio && baiduAudio.getToken()
     } catch (e) {
       this.$alert(e)
     }

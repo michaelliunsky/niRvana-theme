@@ -70,7 +70,7 @@ switch ( $posttype ) {
             <?php do_action( 'pf-post-card-meta-end' ); ?>
         </div>
         <article class="description">
-            <?php echo get_the_description( $post->ID ); ?>
+            <?php echo esc_html( get_the_description( $post->ID ) ); ?>
         </article>
     </div>
 </div>

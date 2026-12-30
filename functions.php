@@ -146,13 +146,13 @@ function niRvana_archives_list()
             $output .= '</ul>';
         }
         $output .= '</div>';
-        update_option('niRvana_db_cache_archives_list', $output);
+        update_option('niRvana_db_cache_archives_list', $output, false);
     }
     echo $output;
 }
 function clear_db_cache_archives_list()
 {
-    update_option('niRvana_db_cache_archives_list', '');
+    update_option('niRvana_db_cache_archives_list', '', false);
 }
 add_action('save_post', 'clear_db_cache_archives_list');
 add_action('comment_post', 'clear_db_cache_archives_list');
@@ -191,7 +191,9 @@ function check_footer_copyright()
         add_action('admin_notices', 'alert_footer_copyright_changed');
     }
 }
-check_footer_copyright();
+if (is_admin()) {
+    check_footer_copyright();
+}
 //引入主题文件
 include('production.php');
 //自定义标题
@@ -444,12 +446,14 @@ function pf_faq($query)
             's' => '',
             'posts_per_page' => _opt('faq_showposts', 5) ,
             'orderby' => 'rand',
+            'has_password' => false,
         );
     } else {
         $args = array(
             'post_type' => 'faq',
             's' => $query,
-            'posts_per_page' => _opt('faq_showposts', 5)
+            'posts_per_page' => _opt('faq_showposts', 5),
+            'has_password' => false,
         );
     }
     $id_arr = array();
@@ -495,7 +499,7 @@ register_nav_menus(array(
 function set_cache($name, $data, $expire)
 {
     $allCache = get_option('pd_cache');
-    if (!$allCache) {
+    if (!is_array($allCache)) {
         $allCache = array();
     }
     $allCache[$name] = array(
@@ -507,24 +511,21 @@ function set_cache($name, $data, $expire)
 function get_cache($name)
 {
     $allCache = get_option('pd_cache');
-    if (!$allCache) {
+    if (!is_array($allCache) || !isset($allCache[$name]['expire'])) {
         return false;
     }
-    if (!$allCache[$name]) {
-        return false;
-    } else {
-        $time = $allCache[$name]['expire'];
-        if ($time > time()) {
-            return $allCache[$name]['data'];
-        } else {
-            del_cache($name);
-            return false;
-        }
+    if ($allCache[$name]['expire'] > time()) {
+        return isset($allCache[$name]['data']) ? $allCache[$name]['data'] : false;
     }
+    del_cache($name);
+    return false;
 }
 function del_cache($name)
 {
     $allCache = get_option('pd_cache');
+    if (!is_array($allCache) || !isset($allCache[$name])) {
+        return;
+    }
     unset($allCache[$name]);
     update_option('pd_cache', $allCache);
 }
@@ -682,9 +683,18 @@ function add_cookies_for_reply($commentdata)
 {
     $email = $commentdata['comment_author_email'];
     if ($email) {
-        $expire = time() + 99999999;
-        $domain = ($_SERVER['HTTP_HOST'] != 'localhost') ? $_SERVER['HTTP_HOST'] : false;
-        setcookie('current_user_email', $email, $expire, '/', $domain);
+        $domain = (isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] != 'localhost') ? $_SERVER['HTTP_HOST'] : false;
+        $cookie_options = array(
+            'expires'  => time() + 99999999,
+            'path'     => '/',
+            'secure'   => is_ssl(),
+            'httponly' => true,
+            'samesite' => 'Lax',
+        );
+        if ($domain) {
+            $cookie_options['domain'] = $domain;
+        }
+        setcookie('current_user_email', $email, $cookie_options);
     }
     return $commentdata;
 }
@@ -1339,10 +1349,19 @@ function string_to_int8($string)
     }
     return $result;
 }
+function pf_slider_template_path($type)
+{
+    if (!is_string($type) || !preg_match('/^[a-z0-9-]+$/', $type)) {
+        return false;
+    }
+    $file = __DIR__ . '/assets/template/slider-' . $type . '.php';
+    return is_file($file) ? $file : false;
+}
 function get_topSlider($postIds = array(), $type = false)
 {
     global $carousels_attrs, $carousels_contents;
-    if (!$type) {
+    $template = pf_slider_template_path($type);
+    if (!$template) {
         return false;
     }
     if (gettype($postIds) == "array") {
@@ -1372,12 +1391,13 @@ function get_topSlider($postIds = array(), $type = false)
     _opt('carousels_show_anchor') ? $carousels_attrs .= " show-anchor" : '';
     _opt('carousels_allow_keyboard') ? $carousels_attrs .= " allow-keyboard" : '';
     _opt('carousels_allow_swipe') ? $carousels_attrs .= " allow-swipe" : '';
-    include('assets/template/slider-' . $type . '.php');
+    include($template);
 }
 function get_gallery_slider($postId = 0, $type = false)
 {
     global $carousels_attrs, $carousels_contents;
-    if (!$type) {
+    $template = pf_slider_template_path($type);
+    if (!$template) {
         return false;
     }
     if ($postId && post_password_required($postId)) {
@@ -1406,7 +1426,7 @@ function get_gallery_slider($postId = 0, $type = false)
     _opt('carousels_show_anchor') ? $carousels_attrs .= " show-anchor" : '';
     _opt('carousels_allow_keyboard') ? $carousels_attrs .= " allow-keyboard" : '';
     _opt('carousels_allow_swipe') ? $carousels_attrs .= " allow-swipe" : '';
-    include('assets/template/slider-' . $type . '.php');
+    include($template);
 }
 function get_category_text($pid, $showFull = false, $separate = ' / ')
 {
@@ -1440,7 +1460,7 @@ function get_the_description($pid, $trim_words = 150)
 {
     $post = get_post($pid);
     if (post_password_required($post)) {
-        return htmlspecialchars('此内容受密码保护，请输入密码后查看。');
+        return '此内容受密码保护，请输入密码后查看。';
     }
     if (get_post_meta($post->ID, 'description', true)) {
         $description = get_post_meta($post->ID, 'description', true);
@@ -1460,8 +1480,7 @@ function get_the_description($pid, $trim_words = 150)
         }
     }
     $description = str_replace(["\r\n", "\r", "\n"], '', $description).'...';
-    $description = str_replace("'", "\'", $description);
-    return htmlspecialchars($description);
+    return $description;
 }
 add_action('init', 'pf_sidebar_init');
 function pf_sidebar_init()
