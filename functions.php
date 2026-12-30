@@ -247,7 +247,7 @@ function frontend_opts()
         'is_user_loggedin' => is_user_logged_in() ,
         'cmt_req_name_email' => _opt('require_name_email') ,
         'cmt_req_name_email_title' => _opt('cmt_req_name_email_title', '* 昵称与邮箱为必填项') ,
-        'cmt_action_url' => esc_url(home_url('/')) . 'wp-comments-post.php',
+        'cmt_action_url' => esc_url(site_url('wp-comments-post.php')),
         'chat_nodata' => _opt('faq_nodata') ,
         'enable_highlightjs' => _opt('enable_highlightjs') ,
     );
