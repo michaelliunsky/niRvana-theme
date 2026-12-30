@@ -15,8 +15,9 @@ if ( is_tax( 'favlinks-category' ) ) {
 }
 $show_type = _opt( 'frontpage_postlist_type' );
 $show_type = $show_type ? $show_type : 'lists';
+$list_view = pf_post_list_view( $show_type );
 global $nav_category_list_type;
-$nav_category_list_type = $show_type === 'cards-tag' ? 'cards' : $show_type;
+$nav_category_list_type = $list_view['nav'];
 get_header();
 ?>
 <div class="container postListsModel">
@@ -34,13 +35,13 @@ get_header();
 			<?php include 'assets/template/nav-category.php'; ?>
 			<div class="col-xs-12">
 				<div class="row">
-					<div class="row postLists <?php echo $show_type === 'cards-tag' ? 'cards-tag cards' : $show_type; ?> <?php echo ( _opt( 'enable_post_list_waterfall' ) ? 'waterfall' : '' ); ?>" height-to="sidebar">
+					<div class="row postLists <?php echo $list_view['class']; ?> <?php echo ( _opt( 'enable_post_list_waterfall' ) ? 'waterfall' : '' ); ?>" height-to="sidebar">
 						<?php
 						while ( have_posts() ) {
 							the_post();
 							?>
 							<div class="col-xxs-6 col-xs-4 col-sm-6 col-md-4 col-lg-3 post-card-wrapper">
-								<?php include $show_type === 'cards-tag' ? 'assets/template/postlist-post-thumbnailtag.php' : 'assets/template/postlist-post.php'; ?>
+								<?php include $list_view['template']; ?>
 							</div>
 							<?php
 						}

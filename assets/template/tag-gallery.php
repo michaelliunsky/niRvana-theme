@@ -20,7 +20,8 @@ get_header();
 			global $nav_category_list_type;
 			$frontpage_postlist_type = _opt( 'frontpage_postlist_type' );
 			$show_type               = $frontpage_postlist_type ? $frontpage_postlist_type : 'lists';
-			$nav_category_list_type  = $show_type;
+			$list_view               = pf_post_list_view( $show_type );
+			$nav_category_list_type  = $list_view['nav'];
 			include( 'nav-category.php' );
 			?>
 			<div class="col-xs-12">
@@ -30,14 +31,14 @@ get_header();
 					</h2>
 				</div>
 				<div class="row">
-					<div class="row postLists <?php echo $show_type; ?> waterfall" height-to="sidebar">
+					<div class="row postLists <?php echo $list_view['class']; ?> waterfall" height-to="sidebar">
 						<?php
 						global $wp_query;
 						while ( have_posts() ) {
 							the_post();
 							?>
 						<div class="col-xxs-6 col-xs-4 col-sm-6 col-md-4 col-lg-3 post-card-wrapper">
-							<?php include( 'postlist-post.php' ); ?>
+							<?php include( $list_view['template'] ); ?>
 						</div>
 							<?php
 						}

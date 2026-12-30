@@ -1357,6 +1357,17 @@ function pf_slider_template_path($type)
     $file = __DIR__ . '/assets/template/slider-' . $type . '.php';
     return is_file($file) ? $file : false;
 }
+function pf_post_list_view($type)
+{
+    $is_cards_tag = $type === 'cards-tag';
+    return array(
+        'class'    => $is_cards_tag ? 'cards-tag cards' : $type,
+        'nav'      => $is_cards_tag ? 'cards' : $type,
+        'template' => $is_cards_tag
+            ? __DIR__ . '/assets/template/postlist-post-thumbnailtag.php'
+            : __DIR__ . '/assets/template/postlist-post.php',
+    );
+}
 function get_topSlider($postIds = array(), $type = false)
 {
     global $carousels_attrs, $carousels_contents;
