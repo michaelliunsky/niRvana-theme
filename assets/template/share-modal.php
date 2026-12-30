@@ -1,5 +1,7 @@
 <?php
-$like_num = _meta( 'bigfa_ding' ) ? _meta( 'bigfa_ding' ) : '0';
+$like_num    = _meta( 'bigfa_ding' ) ? _meta( 'bigfa_ding' ) : '0';
+$share_thumb = (string) get_the_post_thumbnail_url( $post->ID );
+$share_desc  = get_the_description( $post->ID );
 ?>
 <div class="share-modal">
     <?php do_action( 'pf-share-modal-start' ); ?>
@@ -13,7 +15,7 @@ $like_num = _meta( 'bigfa_ding' ) ? _meta( 'bigfa_ding' ) : '0';
         <a class="toWeibo" @click="this.shareToWeibo()">
             <i class="fab fa-weibo" data-toggle="tooltip" data-placement="auto top" title="分享到微博"></i>
         </a>
-        <a class="toWechat" @click="this.shareToWechat('<?php the_post_thumbnail_url(); ?>','<?php echo get_the_description( $post->ID ); ?>')">
+        <a class="toWechat" @click="this.shareToWechat(<?php echo esc_attr( wp_json_encode( $share_thumb ) ); ?>,<?php echo esc_attr( wp_json_encode( $share_desc ) ); ?>)">
             <i class="fab fa-weixin" data-toggle="tooltip" data-placement="auto top" title="分享到微信"></i>
         </a>
     <?php endif; ?>

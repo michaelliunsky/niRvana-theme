@@ -72,7 +72,7 @@ $thumbnail_top_tag    = _meta( 'img_top_tag' ) ? '<span class="thumbnail_top_tag
             </span>
         </div>
         <article class="description">
-            <?php echo get_the_description( $post->ID ); ?>
+            <?php echo esc_html( get_the_description( $post->ID ) ); ?>
         </article>
     </div>
 </div>

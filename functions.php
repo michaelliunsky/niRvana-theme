@@ -1460,7 +1460,7 @@ function get_the_description($pid, $trim_words = 150)
 {
     $post = get_post($pid);
     if (post_password_required($post)) {
-        return htmlspecialchars('此内容受密码保护，请输入密码后查看。');
+        return '此内容受密码保护，请输入密码后查看。';
     }
     if (get_post_meta($post->ID, 'description', true)) {
         $description = get_post_meta($post->ID, 'description', true);
@@ -1480,8 +1480,7 @@ function get_the_description($pid, $trim_words = 150)
         }
     }
     $description = str_replace(["\r\n", "\r", "\n"], '', $description).'...';
-    $description = str_replace("'", "\'", $description);
-    return htmlspecialchars($description);
+    return $description;
 }
 add_action('init', 'pf_sidebar_init');
 function pf_sidebar_init()
