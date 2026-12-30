@@ -1193,31 +1193,28 @@ function pf_random_tag_and_class()
 }
 function dirty_data()
 {
-    $anti_copy_pattern = _opt('anti_copy_pattern', ['']);
-    foreach ($anti_copy_pattern as $k => $v) {
-        $texts[] = $v['pattern']; // 用户自定义
+    $anti_copy_pattern = _opt('anti_copy_pattern', array());
+    $texts = array();
+    if (is_array($anti_copy_pattern)) {
+        foreach ($anti_copy_pattern as $v) {
+            if (is_array($v) && isset($v['pattern']) && $v['pattern'] !== '') {
+                $texts[] = $v['pattern']; // 用户自定义
+            }
+        }
     }
-    $frequency = _opt('anti_copy_times', 0);
-    $insert = [];
+    $frequency = (int) _opt('anti_copy_times', 0);
+    $insert = array();
+    if (empty($texts) || $frequency < 1) {
+        return $insert;
+    }
     for ($i = 0; $i < $frequency; $i++) {
         $tag_and_class = pf_random_tag_and_class(); //随机 tag 和 class
         $tag = $tag_and_class['tag'];
         $class = $tag_and_class['class'];
-        $text = $texts[array_rand($texts, 1) ];
+        $text = $texts[array_rand($texts)];
         $insert[] = '<' . $tag . ' class="' . $class . '">' . $text . '</' . $tag . '>';
     }
     return $insert;
-} /*
- * 允许插入的位置
- * 返回位置 int
-*/
-function allow_key($len, $delay)
-{
-    $key = rand(0, $len);
-    if (in_array($key, $delay)) {
-        $key = allow_key($len, $delay);
-    }
-    return $key;
 } /*
  * 随机插入到文章中
 */
@@ -1227,9 +1224,16 @@ function pf_insert_rand($content)
     if (!(is_single() && is_main_query())) {
         return $content;
     }
+    $insert = dirty_data();
+    if (empty($insert)) {
+        return $content;
+    }
     preg_match_all("/[\x01-\x7f]|[\xe0-\xef][\x80-\xbf]{2}/", $content, $match);
     $match = $match[0];
     $len = count($match, 0);
+    if ($len < 1) {
+        return $content;
+    }
     $delay = [];
     $add = 0;
     foreach ($match as $k => $v) {
@@ -1244,39 +1248,35 @@ function pf_insert_rand($content)
         };
     }
     foreach ($match as $k => $v) {
-        if ($v == '<' && $match[$k + 1] == 'p' && $match[$k + 2] == 'r' && $match[$k + 3] == 'e') {
+        if ($v == '<' && ($match[$k + 1] ?? '') == 'p' && ($match[$k + 2] ?? '') == 'r' && ($match[$k + 3] ?? '') == 'e') {
             $add = 1;
         };
         if ($add == 1) {
             $delay[] = $k;
         };
-        if ($v == '>' && $match[$k - 1] == 'e' && $match[$k - 2] == 'r' && $match[$k - 3] == 'p') {
+        if ($v == '>' && ($match[$k - 1] ?? '') == 'e' && ($match[$k - 2] ?? '') == 'r' && ($match[$k - 3] ?? '') == 'p') {
             $add = 0;
         };
     }
     foreach ($match as $k => $v) {
-        if ($v == '<' && $match[$k + 1] == 'b' && $match[$k + 2] == 'u' && $match[$k + 3] == 't') {
+        if ($v == '<' && ($match[$k + 1] ?? '') == 'b' && ($match[$k + 2] ?? '') == 'u' && ($match[$k + 3] ?? '') == 't') {
             $add = 1;
         };
         if ($add == 1) {
             $delay[] = $k;
         };
-        if ($v == '>' && $match[$k - 1] == 't' && $match[$k - 2] == 'u' && $match[$k - 3] == 'b') {
+        if ($v == '>' && ($match[$k - 1] ?? '') == 't' && ($match[$k - 2] ?? '') == 'u' && ($match[$k - 3] ?? '') == 'b') {
             $add = 0;
         };
     }
-    $insert = dirty_data();
-    if (is_array($insert)) {
-        foreach ($insert as $k => $v) {
-            $key = allow_key($len - 1, $delay);
-            $match[$key] .= $insert[$k];
-        }
-    } else {
-        $key = allow_key($len - 1, $delay);
-        $match[$key] .= $insert;
+    $allowed = array_values(array_diff(range(0, $len - 1), $delay));
+    if (empty($allowed)) {
+        return $content;
     }
-    $result = implode('', $match);
-    return $result;
+    foreach ($insert as $v) {
+        $match[$allowed[array_rand($allowed)]] .= $v;
+    }
+    return implode('', $match);
 }
 if (_opt('anti_copy') == 'checked') {
     if (_opt('anti_copy_pass_seo') == 'checked') {
