@@ -529,41 +529,44 @@ function del_cache($name)
     unset($allCache[$name]);
     update_option('pd_cache', $allCache);
 }
-function wp_nav($p = 2, $showSummary = true, $showPrevNext = true, $style = 'pagination', $container = 'container')
+function wp_nav($p = 2, $showSummary = true, $showPrevNext = true, $style = 'pagination', $container = 'container', $query = null)
 {
-    if (is_singular()) {
-        return;
-    }
     global $wp_query, $paged;
-    $max_page = $wp_query->max_num_pages;
+    if ($query instanceof WP_Query) {
+        $max_page = (int) $query->max_num_pages;
+        $current_page = max(1, (int) $query->get('paged'));
+    } else {
+        if (is_singular()) {
+            return;
+        }
+        $max_page = $wp_query->max_num_pages;
+        $current_page = empty($paged) ? 1 : $paged;
+    }
     if ($max_page == 1 && get_option('hide_pagi_only_1') == "checked") {
         return;
     }
-    if (empty($paged)) {
-        $paged = 1;
-    }
     echo "<div class='pagenav'><div class='$container'><ul class='$style'>";
-    if ($paged > 1 && $showPrevNext == true) {
-        p_link($paged - 1, 'previous', '<i class="fa fa-angle-left" aria-hidden="true"></i>', 'pagenav prev');
+    if ($current_page > 1 && $showPrevNext == true) {
+        p_link($current_page - 1, 'previous', '<i class="fa fa-angle-left" aria-hidden="true"></i>', 'pagenav prev');
     } elseif ($showPrevNext == true) {
         p_link(1, 'previous', '<i class="fa fa-angle-left" aria-hidden="true"></i>', 'pagenav prev disabled');
     }
     if ($showSummary == true) {
-        echo '<li class="pagesummary disabled"><a href="#"><span class="page-numbers">' . $paged . ' / ' . $max_page . ' </span></a></li>';
+        echo '<li class="pagesummary disabled"><a href="#"><span class="page-numbers">' . $current_page . ' / ' . $max_page . ' </span></a></li>';
     }
-    if ($paged > $p + 1) {
+    if ($current_page > $p + 1) {
         p_link(1, 'First page', '<div data-toggle="tooltip" data-placement="auto top" title="第一页"><i class="fas fa-angle-double-left"></i></div>', 'pagenumber dot');
     }
-    for ($i = $paged - $p; $i <= $paged + $p; $i++) {
+    for ($i = $current_page - $p; $i <= $current_page + $p; $i++) {
         if ($i > 0 && $i <= $max_page) {
-            $i == $paged ? print "<li class='pagenumber active'><a href='#'><span>{$i}</span></a></li>" : p_link($i, '', '', 'pagenumber');
+            $i == $current_page ? print "<li class='pagenumber active'><a href='#'><span>{$i}</span></a></li>" : p_link($i, '', '', 'pagenumber');
         }
     }
-    if ($paged < $max_page - $p) {
+    if ($current_page < $max_page - $p) {
         p_link($max_page, 'Last page', '<div data-toggle="tooltip" data-placement="auto top" title="最后一页"><i class="fas fa-angle-double-right"></i></div>', 'pagenumber dot');
     }
-    if ($paged < $max_page && $showPrevNext == true) {
-        p_link($paged + 1, 'next', '<i class="fa fa-angle-right" aria-hidden="true"></i>', 'pagenav next');
+    if ($current_page < $max_page && $showPrevNext == true) {
+        p_link($current_page + 1, 'next', '<i class="fa fa-angle-right" aria-hidden="true"></i>', 'pagenav next');
     } elseif ($showPrevNext == true) {
         p_link($max_page, 'next', '<i class="fa fa-angle-right" aria-hidden="true"></i>', 'pagenav next disabled');
     }

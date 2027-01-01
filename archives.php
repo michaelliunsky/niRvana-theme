@@ -27,8 +27,7 @@ if ( get_option( 'headLine_random' ) != 'checked' ) {
 		'cat'                 => $minius_excludeIDs,
 		'ignore_sticky_posts' => true,
 	);
-	$carouselsID_query = new WP_Query();
-	$carouselsID_query->query( $args );
+	$carouselsID_query = new WP_Query( $args );
 	while ( $carouselsID_query->have_posts() ) {
 		$carouselsID_query->the_post();
 		$cpids[] = $post->ID;
@@ -61,27 +60,25 @@ get_topSlider( $cpids, _opt( 'frontpage_carousels_type' ) );
 				<div class="row">
 					<div class="row postLists <?php echo $list_view['class']; ?> <?php echo ( _opt( 'enable_post_list_waterfall' ) ? 'waterfall' : '' ); ?>" height-to="sidebar">
 						<?php
-						if ( get_query_var( 'paged' ) ) {
-							$paged = get_query_var( 'paged' );
-						} elseif ( get_query_var( 'page' ) ) {
-							$paged = get_query_var( 'page' );
-						} else {
-							$paged = 1;
-						}
-						$args = array(
-							'post_type' => 'post',
-							'paged'     => $paged,
+						$paged = get_query_var( 'paged' ) ? get_query_var( 'paged' ) : get_query_var( 'page' );
+						$paged = $paged ? $paged : 1;
+						$posts_query = new WP_Query(
+							array(
+								'post_type' => 'post',
+								'paged'     => $paged,
+							)
 						);
-						query_posts( $args );
-						while ( have_posts() ) {
-							the_post();
-							?>
-							<div class="col-xxs-6 col-xs-4 col-sm-6 col-md-4 col-lg-3 post-card-wrapper">
-								<?php include $list_view['template']; ?>
-							</div>
-							<?php
-						}
-						wp_reset_query();
+						if ( $posts_query->have_posts() ) :
+							while ( $posts_query->have_posts() ) :
+								$posts_query->the_post();
+								?>
+								<div class="col-xxs-6 col-xs-4 col-sm-6 col-md-4 col-lg-3 post-card-wrapper">
+									<?php include $list_view['template']; ?>
+								</div>
+								<?php
+							endwhile;
+							wp_reset_postdata();
+						endif;
 						?>
 					</div>
 				</div>
@@ -103,7 +100,8 @@ echo wp_nav(
 	$showSummary = false,
 	$showPrevNext = true,
 	$style = 'menu',
-	$container = "panda_pagi' pandaTab active-class='.active' sub-class='.sub-menu' sub-trigger='' auto-scrolling='"
+	$container = "panda_pagi' pandaTab active-class='.active' sub-class='.sub-menu' sub-trigger='' auto-scrolling='",
+	$posts_query
 );
 ?>
 <?php get_footer(); ?>

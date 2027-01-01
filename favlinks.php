@@ -48,8 +48,7 @@ get_topSlider( array( $post->ID ), $type );
 										),
 									),
 								);
-								$query_posts = new WP_Query();
-								$query_posts->query( $args );
+								$query_posts = new WP_Query( $args );
 								while ( $query_posts->have_posts() ) {
 									$query_posts->the_post();
 									require 'assets/template/postlist-favlinks.php';

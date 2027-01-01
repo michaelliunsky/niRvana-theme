@@ -27,8 +27,7 @@ if ( get_option( 'headLine_random' ) != 'checked' ) {
 		'cat'                 => $minius_excludeIDs,
 		'ignore_sticky_posts' => true,
 	);
-	$carouselsID_query = new WP_Query();
-	$carouselsID_query->query( $args );
+	$carouselsID_query = new WP_Query( $args );
 	while ( $carouselsID_query->have_posts() ) {
 		$carouselsID_query->the_post();
 		$cpids[] = $post->ID;
@@ -73,8 +72,7 @@ get_topSlider( $cpids, _opt( 'frontpage_carousels_type' ) );
 								'post__not_in'   => $ids, // 排除已筛选的文章
 								'posts_per_page' => $newest_num,
 							);
-							$query_posts = new WP_Query();
-							$query_posts->query( $args );
+							$query_posts = new WP_Query( $args );
 							$i = $newest_num;
 							while ( $query_posts->have_posts() && $i > 0 ) {
 								$query_posts->the_post();
@@ -101,8 +99,7 @@ get_topSlider( $cpids, _opt( 'frontpage_carousels_type' ) );
 									'bigfa_ding' => 'DESC',
 								),
 							);
-							$query_posts = new WP_Query();
-							$query_posts->query( $args );
+							$query_posts = new WP_Query( $args );
 							while ( $query_posts->have_posts() ) {
 								$query_posts->the_post();
 								$ids[] = $post->ID;
@@ -119,8 +116,7 @@ get_topSlider( $cpids, _opt( 'frontpage_carousels_type' ) );
 								'orderby'             => 'comment_count',
 								'ignore_sticky_posts' => true,
 							);
-							$query_posts = new WP_Query();
-							$query_posts->query( $args );
+							$query_posts = new WP_Query( $args );
 							while ( $query_posts->have_posts() ) {
 								$query_posts->the_post();
 								$ids[] = $post->ID;
@@ -137,8 +133,7 @@ get_topSlider( $cpids, _opt( 'frontpage_carousels_type' ) );
 								'orderby'             => 'rand',
 								'ignore_sticky_posts' => true,
 							);
-							$query_posts = new WP_Query();
-							$query_posts->query( $args );
+							$query_posts = new WP_Query( $args );
 							while ( $query_posts->have_posts() ) {
 								$query_posts->the_post();
 								$ids[] = $post->ID;
@@ -208,8 +203,7 @@ get_topSlider( $cpids, _opt( 'frontpage_carousels_type' ) );
 			'posts_per_page'      => $post_number,
 			'ignore_sticky_posts' => true,
 		);
-		$query_posts = new WP_Query();
-		$query_posts->query( $args );
+		$query_posts = new WP_Query( $args );
 		$post_num_class = 'posts-' . $group['num'];
 		?>
 		<div class="long-model <?php echo $post_num_class; ?>">
