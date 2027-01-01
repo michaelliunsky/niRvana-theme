@@ -43,14 +43,10 @@
 	</div>
 </footer>
 </div>
-<div class="mobile_sidebar visible-xs visible-sm">
-	<div manual-template="sidebarMenu"></div>
-	<div manual-template="sidebar"></div>
-</div>
+<div class="mobile_sidebar visible-xs visible-sm"></div>
 </div>
 <div class="fullscreen_search"></div>
 <div class="footer-scripts">
-	<?php get_sidebar(); ?>
 	<script type="text/html" jQVue-template="fullscreen_search">
 		<div class="container">
 			<div class="close_btn" @click="this.hide_global_search()"><i class="fas fa-times"></i></div>

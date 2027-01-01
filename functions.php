@@ -1511,6 +1511,22 @@ function pf_sidebar_init()
         ));
     }
 }
+function pf_sidebar_context()
+{
+    if (is_archive()) {
+        return 'archive';
+    }
+    if (is_single()) {
+        return 'single';
+    }
+    if (is_front_page() || is_home()) {
+        return 'home';
+    }
+    if (is_page()) {
+        return 'page';
+    }
+    return '';
+}
 include('custom_function.php');
 include('pandastudio_plugins/config_plugins.php');
 include('pandastudio_framework/config_framework.php');

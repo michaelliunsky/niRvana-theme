@@ -55,8 +55,7 @@ get_gallery_slider( $post_id, $type );
 		<div class="<?php echo $right_class; ?>">
 			<div class="row">
 				<div class="sidebar<?php echo _opt('sidebar_fixed_switcher') == 'checked' ? ' sidebar-affix' : ''; ?>">
-					<div manual-template="sidebarMenu"></div>
-					<div manual-template="sidebar"></div>
+					<?php get_sidebar(); ?>
 				</div>
 			</div>
 		</div>

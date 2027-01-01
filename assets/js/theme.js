@@ -342,18 +342,21 @@ new jQVue({
       t.addEventListener ? t.addEventListener("change", n) : t.addListener && t.addListener(n)
     },
     init_sidebar: function() {
-      var e = this;
-      $('[manual-template="sidebarMenu"]').html(this.sidebarMenu);
-      var t = this.sidebar.replace(/%3c/g, "LEFT<left<LEFT");
-      t = (t = (t = (t = t.replace(/%3e/g, "RIGHT>right>RIGHT")).replace(/%/g, "BaiFenHao")).replace(/LEFT<left<LEFT/g, "%3c")).replace(/RIGHT>right>RIGHT/g, "%3e");
-      var n = d(t);
-      if (n = n.replace(/BaiFenHao/g, "%"), $('[manual-template="sidebar"]').html(n), 0 == $("aside").length) return !1;
+      var e = this,
+        $source = $(".postListsModel .sidebar").has(".sidebarMenu").first();
+      if (0 == $source.length) {
+        $(".mobile_sidebar").empty();
+        return !1
+      }
+      var $mobile = $(".mobile_sidebar");
+      if ($mobile.length) $mobile.html($source.children().clone(!0));
+      if (0 == $("aside").length) return !1;
       if ($(".sidebarMenu[pandaTab]").each(function(e, t) {
           $(t).pandaTab()
         }), $(".sidebarMenu[pandaTab] li").on("click", function() {
           $(this).addClass("active"), $(this).siblings().removeClass("active");
           var t = $(this).parent().parent(),
-            n = t.parent().next();
+            n = t.next();
           t.pandaTab("parseActivePosition");
           var i = $(this).attr("data-id");
           n.find("aside").not('[data-id="' + i + '"]').fadeOut(125), window.setTimeout(function() {
@@ -368,7 +371,8 @@ new jQVue({
           $("#wrapper").removeClass("sidebar-visible")
         }), 0 < $('.single .sidebarMenu li[data-id="sidebar-0"]').length) $('.single .sidebarMenu li[data-id="sidebar-0"]').trigger("click");
       else {
-        t = ["archive", "single", "home", "page"], n = !0;
+        var t = ["archive", "single", "home", "page"],
+          n = !0;
         for (var i = 0; i < t.length && n; i++) $("." + t[i] + " .sidebarMenu").each(function(e, o) {
           $(o).find("li[show-on-" + t[i] + "]").first().trigger("click"), n = !1
         })
@@ -397,7 +401,7 @@ new jQVue({
         e = n < t ? n : t
       }
       var i = this;
-      e = 240 < e ? e : 240, $('[manual-template="sidebar"]').height(e - 15), $('[manual-template="sidebar"]').custom_scrollbar({
+      e = 240 < e ? e : 240, $('.sidebar-panels').height(e - 15), $('.sidebar-panels').custom_scrollbar({
         scrollbarClassName: "scrollBar-background",
         scrollbarWidth: 6,
         scrollbarTrackColor: "transparent",
@@ -604,9 +608,7 @@ new jQVue({
           i.html(n), document.title = i.find("title").html();
           var o = i.find("#wrapper");
           $("body").prepend(o);
-          var r = i.find('[jqvue-template="sidebarMenu"]').html(),
-            s = i.find('[jqvue-template="sidebar"]').html();
-          $('[jqvue-template="sidebarMenu"]').html(r), $('[jqvue-template="sidebar"]').html(s), e.sidebarMenu = r, e.sidebar = s, e.$beforeMounted.jv_element(), e.$mounted()
+          e.$beforeMounted.jv_element(), e.$mounted()
         }
       }), $(window).data("pageLoader_enable", !0), $(window).on("pageLoader:start", function(t, n) {
         e.enable_pageLoader("")
@@ -621,9 +623,7 @@ new jQVue({
           html: i
         }, "", n), $(".nav").addClass("before_view"), $("#main").addClass("before_view"), window.setTimeout(function() {
           $("#wrapper").remove(), $(".popover").remove(), $(".tooltip").remove(), $(".wechat-cover-wrapper").remove(), e.hide_global_search(), r.find(".nav").addClass("before_view"), r.find("#main").addClass("before_view"), $("body").prepend(r);
-          var t = o.find('[jqvue-template="sidebarMenu"]').html(),
-            n = o.find('[jqvue-template="sidebar"]').html();
-          $('[jqvue-template="sidebarMenu"]').html(t), $('[jqvue-template="sidebar"]').html(n), e.sidebarMenu = t, e.sidebar = n, $(window).scrollTop(0), e.$rerender(), e.$beforeMounted.jv_element(), e.$mounted(), window.setTimeout(function() {
+          $(window).scrollTop(0), e.$rerender(), e.$beforeMounted.jv_element(), e.$mounted(), window.setTimeout(function() {
             r.find(".nav").removeClass("before_view"), r.find("#main").removeClass("before_view"), document.title = o.find("title").html(), do_action("ajax_render_complete")
           }, 16)
         }, 250)) : location.reload()

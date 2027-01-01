@@ -87,8 +87,7 @@ get_topSlider( $cpids, _opt( 'category_carousels_type' ) );
 		<div class="<?php echo $rightClass; ?>">
 			<div class="row">
 				<div class="sidebar">
-					<div manual-template="sidebarMenu"></div>
-					<div manual-template="sidebar" height-from="postLists"></div>
+					<?php get_sidebar(); ?>
 				</div>
 			</div>
 		</div>

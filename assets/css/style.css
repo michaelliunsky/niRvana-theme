@@ -1073,10 +1073,10 @@ transition:opacity .5s}
 opacity:1;
 -webkit-transition:opacity 0s;
 transition:opacity 0s}
-[manual-template=sidebar]{
+.sidebar-panels{
 margin-top:-10px;
 margin-bottom:-10px}
-[manual-template=sidebar] aside{
+.sidebar-panels aside{
 padding:10px 15px}
 .custom-scrollbar-content-wrapper{
 -webkit-mask-image:-webkit-linear-gradient(rgba(0,0,0,0),rgba(0,0,0,1) 10px,rgba(0,0,0,1) 51%,rgba(0,0,0,0) 51%),-webkit-linear-gradient(bottom,rgba(0,0,0,0),rgba(0,0,0,1) 10px,rgba(0,0,0,1) 51%,rgba(0,0,0,0) 51%);
