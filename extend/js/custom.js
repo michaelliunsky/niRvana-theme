@@ -149,16 +149,11 @@ function initCodeBlocks() {
   document.querySelectorAll(".wp-block-code").forEach(addCopyButtonToCodeBlock);
 }
 
-// floatTools 按钮由 theme.js 的 jQVue 模板动态 append，晚于 DOMContentLoaded；
-// load 时再刷一次保证图标/tooltip 对应当前档
 function initAll() {
   initTheme();
   initCodeBlocks();
 }
 
 document.addEventListener("DOMContentLoaded", initAll);
-window.addEventListener("load", () => {
-  initTheme();
-});
 
 add_action("ajax_render_complete", initAll);

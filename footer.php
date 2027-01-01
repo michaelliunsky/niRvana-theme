@@ -5,7 +5,16 @@
 			echo '<div class="copyright silver-color">' . get_option( 'footer版权文本' ) . '</div>';
 		}
 		?>
-		<div class="beian <?php echo ( _opt( 'cn_record_breakline' ) ? 'breakline' : '' ); ?>" :template="beian"></div>
+		<div class="beian <?php echo ( _opt( 'cn_record_breakline' ) ? 'breakline' : '' ); ?>">
+			<?php
+			$records = _opt( 'cn_record', array() );
+			foreach ( $records as $rec ) {
+				$href  = $rec['href'] ? " href='" . $rec['href'] . "' target='_blank'" : '';
+				$image = $rec['image'] ? "<img src='" . $rec['image'] . "' />" : '';
+				echo '<a' . $href . '>' . $image . '<span>' . $rec['number'] . '</span></a>';
+			}
+			?>
+		</div>
 		<div class="copyright silver-color">Theme <strong>niRvana</strong> By <a href="https://blog.mkliu.top/" target="_blank"><span>michaelliunsky</span></a></div>
 		<script>
 			<?php
@@ -44,6 +53,27 @@
 </footer>
 </div>
 <div class="mobile_sidebar visible-xs visible-sm"></div>
+<div class="floatTools">
+	<?php
+	if ( _opt( 'enable_backToTop' ) ) {
+		?>
+		<div class="tool-button backToTop unavailable" @click="this.backToTop()"><i class="fas fa-rocket"></i></div>
+		<?php
+	}
+	if ( _opt( 'enable_assistance' ) ) {
+		?>
+		<div class="tool-button assistance" @click="this.showAssistance()"><i class="fas fa-headset"></i></div>
+		<?php
+	}
+	if ( _opt( 'enable_dark_mode' ) ) {
+		?>
+		<div id="colorSwitch" onclick="switchTheme()" data-description="跟随系统" data-placement="left" class="tool-button pandastudio_format_description">
+			<i class="colorSwitch fas fa-adjust"></i>
+		</div>
+		<?php
+	}
+	?>
+</div>
 </div>
 <div class="fullscreen_search"></div>
 <div class="footer-scripts">
@@ -59,16 +89,6 @@
 		<div class="container" style="max-width: 1170px !important;">
 			<div class="waterfall postLists cards row"></div>
 		</div>
-	</script>
-	<script type="text/html" jQVue-template="beian">
-		<?php
-		$records = _opt( 'cn_record', array() );
-		foreach ( $records as $rec ) {
-			$href  = $rec['href'] ? " href='" . $rec['href'] . "' target='_blank'" : '';
-			$image = $rec['image'] ? "<img src='" . $rec['image'] . "' />" : '';
-			echo '<a' . $href . '>' . $image . '<span>' . $rec['number'] . '</span></a>';
-		}
-		?>
 	</script>
 	<script type="text/html" jQVue-template="post_list">
 		{{#data}}<div class="col-xxs-6 col-xs-4 col-md-3 post-card-wrapper">
@@ -86,49 +106,6 @@
 		</div>
 		{{/data}}{{^data}}<p class="nodata">未找到相关内容！</p>
 		{{/data}}
-	</script>
-	<script type="text/html" jQVue-template="dashang">
-		<div class="modal fade" id="dashang" tabindex="-1" role="dialog">
-			<div class="modal-dialog" role="document">
-				<div class="modal-content">
-					<div class="modal-header"><button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-						<h4 class="modal-title">
-							<?php _eopt( 'dashangTitle', '打赏' ); ?>
-						</h4>
-					</div>
-					<div class="modal-body">
-						<p><?php _eopt( 'dashangText', '' ); ?>
-						</p>
-						<div>
-							<ul class="nav nav-tabs" role="tablist">
-								<?php
-								$dashang_Imgs = _opt( 'dashang_Imgs', array() );
-								for ( $i = 0; $i < count( $dashang_Imgs ); $i++ ) {
-									$is_active = $i == 0 ? ' class="active"' : '';
-									if ( $dashang_Imgs[ $i ]['href'] ) {
-										echo '<li role="presentation"><a href="' . $dashang_Imgs[ $i ]['href'] . '" target="_blank">' . $dashang_Imgs[ $i ]['name'] . '</a></li>';
-									} else {
-										echo '<li role="presentation"' . $is_active . '><a href="#dashang_' . $i . '" aria-controls="dashang_' . $i . '" role="tab" data-toggle="tab">' . $dashang_Imgs[ $i ]['name'] . '</a></li>';
-									}
-								}
-								?>
-							</ul>
-							<div class="tab-content">
-								<?php
-								for ( $i = 0; $i < count( $dashang_Imgs ); $i++ ) {
-									$is_active = $i == 0 ? ' active' : '';
-									echo '
-<div role="tabpanel" class="tab-pane' . $is_active . '" id="dashang_' . $i . '"><p class="dashangImg_wrapper"><img src="' . $dashang_Imgs[ $i ]['qrcode'] . '" class="dashangImg"></p></div>
-';
-								}
-								?>
-							</div>
-						</div>
-					</div>
-					<div class="modal-footer"><button type="button" class="btn btn-primary" data-dismiss="modal">关闭</button></div>
-				</div>
-			</div>
-		</div>
 	</script>
 	<script type="text/html" jQVue-template="chatTemplate">
 		<div class="chatList clearfix server">
@@ -159,29 +136,6 @@
 				{{content}}</div>
 		</div>
 		{{/chat_msg}}
-	</script>
-	<script type="text/html" jQVue-template="floatTools">
-		<div class="floatTools">
-			<?php
-			if ( _opt( 'enable_backToTop' ) ) {
-				?>
-				<div class="tool-button backToTop unavailable" @click="this.backToTop()"><i class="fas fa-rocket"></i></div>
-				<?php
-			}
-			if ( _opt( 'enable_assistance' ) ) {
-				?>
-				<div class="tool-button assistance" @click="this.showAssistance()"><i class="fas fa-headset"></i></div>
-				<?php
-			}
-			if ( _opt( 'enable_dark_mode' ) ) {
-				?>
-				<div id="colorSwitch" onclick="switchTheme()" data-description="跟随系统" data-placement="left" class="tool-button pandastudio_format_description">
-					<i class="colorSwitch fas fa-adjust"></i>
-				</div>
-				<?php
-			}
-			?>
-		</div>
 	</script>
 	<script type="text/html" jQVue-template="assistance_wrapper">
 		<div id="chatTemplate"></div>
@@ -221,7 +175,47 @@
 	<div></div>
 	<div></div>
 </div>
-<div :template="dashang"></div>
+<div class="modal fade" id="dashang" tabindex="-1" role="dialog">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header"><button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+				<h4 class="modal-title">
+					<?php _eopt( 'dashangTitle', '打赏' ); ?>
+				</h4>
+			</div>
+			<div class="modal-body">
+				<p><?php _eopt( 'dashangText', '' ); ?>
+				</p>
+				<div>
+					<ul class="nav nav-tabs" role="tablist">
+						<?php
+						$dashang_Imgs = _opt( 'dashang_Imgs', array() );
+						for ( $i = 0; $i < count( $dashang_Imgs ); $i++ ) {
+							$is_active = $i == 0 ? ' class="active"' : '';
+							if ( $dashang_Imgs[ $i ]['href'] ) {
+								echo '<li role="presentation"><a href="' . $dashang_Imgs[ $i ]['href'] . '" target="_blank">' . $dashang_Imgs[ $i ]['name'] . '</a></li>';
+							} else {
+								echo '<li role="presentation"' . $is_active . '><a href="#dashang_' . $i . '" aria-controls="dashang_' . $i . '" role="tab" data-toggle="tab">' . $dashang_Imgs[ $i ]['name'] . '</a></li>';
+							}
+						}
+						?>
+					</ul>
+					<div class="tab-content">
+						<?php
+						for ( $i = 0; $i < count( $dashang_Imgs ); $i++ ) {
+							$is_active = $i == 0 ? ' active' : '';
+							echo '
+<div role="tabpanel" class="tab-pane' . $is_active . '" id="dashang_' . $i . '"><p class="dashangImg_wrapper"><img src="' . $dashang_Imgs[ $i ]['qrcode'] . '" class="dashangImg"></p></div>
+';
+						}
+						?>
+					</div>
+				</div>
+			</div>
+			<div class="modal-footer"><button type="button" class="btn btn-primary" data-dismiss="modal">关闭</button></div>
+		</div>
+	</div>
+</div>
 <div id="assistance" class="unavailable"></div>
 </body>
 <script type='text/javascript' src='<?php echo get_stylesheet_directory_uri(); ?>/extend/js/custom.min.js' id='custom-js'></script>

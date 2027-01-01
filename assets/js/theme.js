@@ -841,7 +841,7 @@ new jQVue({
       })) : t(), this.renderChat()
     },
     init_float_tools: function() {
-      $("#wrapper").append(this.floatTools), $(window).on("scroll", function(e) {
+      $(window).on("scroll", function(e) {
         300 < $(window).scrollTop() ? $(".floatTools .tool-button.backToTop").removeClass("unavailable") : $(".floatTools .tool-button.backToTop").addClass("unavailable")
       })
     },
