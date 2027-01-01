@@ -7,19 +7,37 @@ function is_login_page()
 {
     return in_array($GLOBALS['pagenow'], array('wp-login.php', 'wp-register.php'));
 }
+/**
+ * 以文件修改时间作为资源版本号.
+ *
+ * 主题版本号在开发分支上不会随每次资源改动而变化, 而 PWA Service Worker
+ * 对同源静态资源采用缓存优先策略 (按完整 URL 命中). 如果版本号不变,
+ * 旧版 app.min.js/app.min.css 会与新版 HTML 长期混用, 导致前端初始化报错.
+ */
+function nirvana_asset_version($relative_path, $fallback = '')
+{
+    $file = get_stylesheet_directory() . '/' . ltrim($relative_path, '/');
+    return file_exists($file) ? (string) filemtime($file) : $fallback;
+}
+function nirvana_asset_url($relative_path)
+{
+    $relative_path = ltrim($relative_path, '/');
+    $url = get_stylesheet_directory_uri() . '/' . $relative_path;
+    return add_query_arg('ver', nirvana_asset_version($relative_path, wp_get_theme()->get('Version')), $url);
+}
 if ($is_production) {
     add_action('wp_enqueue_scripts', function () use ($theme_version, $theme_uri) {
         wp_register_script(
             'niRvana',
             $theme_uri . '/assets/minify/app.min.js',
             array('jquery'),
-            $theme_version
+            nirvana_asset_version('assets/minify/app.min.js', $theme_version)
         );
         wp_register_style(
             'niRvana',
             $theme_uri . '/assets/minify/app.min.css',
             array(),
-            $theme_version
+            nirvana_asset_version('assets/minify/app.min.css', $theme_version)
         );
         if (!is_admin() && !is_login_page()) {
             wp_enqueue_script('niRvana');
@@ -68,10 +86,10 @@ if ($is_production) {
         // WP 核心 jQuery 无冲突模式不提供全局 $, 为主题脚本提供别名
         wp_add_inline_script('jquery', 'window.$ = window.jQuery;');
         foreach ($dev_scripts as $i => $file) {
-            wp_enqueue_script('nirvana-dev-' . $i, $theme_uri . '/' . $file, array('jquery'), $theme_version);
+            wp_enqueue_script('nirvana-dev-' . $i, $theme_uri . '/' . $file, array('jquery'), nirvana_asset_version($file, $theme_version));
         }
         foreach ($dev_styles as $i => $file) {
-            wp_enqueue_style('nirvana-dev-css-' . $i, $theme_uri . '/' . $file, array(), $theme_version);
+            wp_enqueue_style('nirvana-dev-css-' . $i, $theme_uri . '/' . $file, array(), nirvana_asset_version($file, $theme_version));
         }
     });
 }

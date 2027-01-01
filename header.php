@@ -9,7 +9,7 @@
 	(function(){try{var p=localStorage.getItem('nirvana-theme');if(p!=='light'&&p!=='dark'&&p!=='system')p='system';var d=p==='dark'||(p==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('night',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})();
 	</script>
 	<?php endif; ?>
-	<link rel='stylesheet' id='rpi-css' href='<?php echo get_stylesheet_directory_uri(); ?>/extend/css/style.css'>
+	<link rel='stylesheet' id='rpi-css' href='<?php echo esc_url( nirvana_asset_url( 'extend/css/style.css' ) ); ?>'>
 	<?php wp_head(); ?>
 </head>
 

@@ -1060,7 +1060,7 @@ function get_the_naved_content($content)
 add_filter('the_content', 'get_the_naved_content');
 function enqueue_play_font() {
     if (_opt('design_font') == "checked") {
-        wp_enqueue_style('font', get_stylesheet_directory_uri() . '/assets/minify/play_font.min.css');
+        wp_enqueue_style('font', get_stylesheet_directory_uri() . '/assets/minify/play_font.min.css', array(), nirvana_asset_version('assets/minify/play_font.min.css', wp_get_theme()->get('Version')));
     }
 }
 add_action('wp_enqueue_scripts', 'enqueue_play_font');

@@ -218,6 +218,6 @@
 </div>
 <div id="assistance" class="unavailable"></div>
 </body>
-<script type='text/javascript' src='<?php echo get_stylesheet_directory_uri(); ?>/extend/js/custom.min.js' id='custom-js'></script>
+<script type='text/javascript' src='<?php echo esc_url( nirvana_asset_url( 'extend/js/custom.min.js' ) ); ?>' id='custom-js'></script>
 
 </html>

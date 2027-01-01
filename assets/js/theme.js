@@ -60,6 +60,9 @@ new jQVue({
   },
   mounted: function() {
     var e = this;
+    $(".waterfall.postLists img").imgcomplete(function() {
+      e.make_masonry()
+    });
     pandastudio_framework.current_user.logged_in && $.ajaxSetup({
       beforeSend: function(e) {
         e.setRequestHeader("x-wp-nonce", pandastudio_framework.nonce)
@@ -74,9 +77,7 @@ new jQVue({
       $(this).prop("comStart", !0)
     }).on("compositionend", ".fullscreen_search .searchbox input", function() {
       $(this).prop("comStart", !1)
-    }), window.mounted_hook && mounted_hook.call(this), $(".waterfall.postLists img").imgcomplete(function() {
-      e.make_masonry()
-    });
+    }), window.mounted_hook && mounted_hook.call(this);
     try {
       "undefined" != typeof baiduAudio && baiduAudio.getToken()
     } catch (e) {
@@ -623,7 +624,13 @@ new jQVue({
           html: i
         }, "", n), $(".nav").addClass("before_view"), $("#main").addClass("before_view"), window.setTimeout(function() {
           $("#wrapper").remove(), $(".popover").remove(), $(".tooltip").remove(), $(".wechat-cover-wrapper").remove(), e.hide_global_search(), r.find(".nav").addClass("before_view"), r.find("#main").addClass("before_view"), $("body").prepend(r);
-          $(window).scrollTop(0), e.$rerender(), e.$beforeMounted.jv_element(), e.$mounted(), window.setTimeout(function() {
+          $(window).scrollTop(0);
+          try {
+            e.$rerender(), e.$beforeMounted.jv_element(), e.$mounted()
+          } catch (err) {
+            console.error(err)
+          }
+          window.setTimeout(function() {
             r.find(".nav").removeClass("before_view"), r.find("#main").removeClass("before_view"), document.title = o.find("title").html(), do_action("ajax_render_complete")
           }, 16)
         }, 250)) : location.reload()
