@@ -16,39 +16,6 @@
 			?>
 		</div>
 		<div class="copyright silver-color">Theme <strong>niRvana</strong> By <a href="https://blog.mkliu.top/" target="_blank"><span>michaelliunsky</span></a></div>
-		<script>
-			<?php
-			global $pf_dirty_selector;
-			if ( count( $pf_dirty_selector ) > 0 ) {
-				echo "pandastudio_framework.article_dirty_selector = ['" . implode( "','", $pf_dirty_selector ) . "']";
-			}
-			?>
-		</script>
-		<?php if ( count( $pf_dirty_selector ) > 0 ) : ?>
-		<style>
-			<?php
-			echo implode( ',', $pf_dirty_selector );
-			?>
-				{
-				display: inline !important;
-				font-size: 0 !important;
-				line-height: 0 !important;
-				float: left;
-			}
-
-			<?php
-			echo 'p+' . implode( ',p+', $pf_dirty_selector );
-			echo ',';
-			echo 'h2+' . implode( ',h2+', $pf_dirty_selector );
-			echo ',';
-			echo 'h3+' . implode( ',h3+', $pf_dirty_selector );
-			echo ',';
-			?>
-				{
-				display: none !important;
-			}
-		</style>
-		<?php endif; ?>
 	</div>
 </footer>
 </div>
@@ -160,14 +127,6 @@
 		</div>
 	</script>
 	<?php wp_footer(); ?>
-	<?php
-	if ( get_option( 'custom_javascript' ) ) {
-		echo '<script>try{' . _opt( 'custom_javascript' ) . '}catch(e){console.log(e)}</script>';
-	}
-	if ( get_option( 'custom_css' ) ) {
-		echo '<style>' . _opt( 'custom_css' ) . '</style>';
-	}
-	?>
 </div>
 <div class="pageLoader flex-row-middle flex-center">
 	<div></div>
@@ -218,6 +177,5 @@
 </div>
 <div id="assistance" class="unavailable"></div>
 </body>
-<script type='text/javascript' src='<?php echo get_stylesheet_directory_uri(); ?>/extend/js/custom.min.js' id='custom-js'></script>
 
 </html>

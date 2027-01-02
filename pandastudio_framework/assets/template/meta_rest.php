@@ -78,19 +78,6 @@ function pandastudio_framework_create_json_meta()
 
 function pandastudio_framework_create_json_meta_box()
 {
-    $post = get_post();
-    $nirvana_post_id = $post ? $post->ID : 0;
-    $nirvana_post_type = $post ? $post->post_type : '';
-    wp_enqueue_media();
-    $adminColor = get_user_meta(get_current_user_id(), 'admin_color', true);
-    $supportColorArray = array('blue','coffee','ectoplasm','fresh','light','midnight','ocean','sunrise');
-    $color = in_array($adminColor, $supportColorArray) ? $adminColor : 'fresh';
-
-    echo '<script type="text/javascript" src="' . get_stylesheet_directory_uri() . '/pandastudio_framework/assets/js/vue.js"></script>';
-    echo '<script type="text/javascript" src="' . get_stylesheet_directory_uri() . '/pandastudio_framework/assets/js/element-ui.js"></script>';
-    echo '<link rel="stylesheet" type="text/css" href="' . get_stylesheet_directory_uri() . '/pandastudio_framework/assets/css/' . $color . '.css">';
-    echo '<link rel="stylesheet" type="text/css" href="' . get_stylesheet_directory_uri() . '/pandastudio_framework/assets/css/rewrite_post_screen.css">';
-    echo '<link rel="stylesheet" type="text/css" href="' . get_stylesheet_directory_uri() . '/pandastudio_framework/assets/css/font-awesome.css">';
     echo '<div id="vue_rest">';
     ?>
     <template>
@@ -263,16 +250,6 @@ function pandastudio_framework_create_json_meta_box()
         </el-tabs>
     </template>
     </div>
-    <script type="text/javascript">
-    var nirvanaMetaConfig = <?php echo json_encode(array(
-        'postID' => $nirvana_post_id,
-        'postType' => $nirvana_post_type,
-        'route' => esc_url_raw(rest_url()),
-        'nonce' => wp_create_nonce('wp_rest'),
-        'jqueryUrl' => includes_url('js/jquery/jquery.js'),
-    )); ?>;
-    </script>
-    <script type="text/javascript" src="<?php echo get_stylesheet_directory_uri(); ?>/pandastudio_framework/assets/template/meta_rest.js?version=<?php echo wp_get_theme()->get('Version'); ?>"></script>
     <?php
 }?><?php
 ?>

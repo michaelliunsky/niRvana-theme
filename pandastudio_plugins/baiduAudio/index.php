@@ -5,10 +5,12 @@ function add_baiduAudio_js()
     if (get_option('baidu_ai_audio_enable') != 'checked') {
         return;
     }
-    echo '<script src="' . get_stylesheet_directory_uri() . '/pandastudio_plugins/baiduAudio/baiduAudio.js"></script>';
-    echo '<link rel="stylesheet" type="text/css" href="' . get_stylesheet_directory_uri() . '/pandastudio_plugins/baiduAudio/baiduAudio.css"/>';
+    $uri = get_stylesheet_directory_uri() . '/pandastudio_plugins/baiduAudio';
+    $fallback = wp_get_theme()->get('Version');
+    wp_enqueue_script('nirvana-baidu-audio', $uri . '/baiduAudio.js', array('jquery', 'niRvana'), nirvana_asset_version('pandastudio_plugins/baiduAudio/baiduAudio.js', $fallback), array('in_footer' => true));
+    wp_enqueue_style('nirvana-baidu-audio', $uri . '/baiduAudio.css', array(), nirvana_asset_version('pandastudio_plugins/baiduAudio/baiduAudio.css', $fallback));
 }
-add_action('wp_footer', 'add_baiduAudio_js');
+add_action('wp_enqueue_scripts', 'add_baiduAudio_js');
 add_filter('modify_pandastudio_translation_array', 'add_baiduAudio_translation_array');
 function add_baiduAudio_translation_array($translation_array)
 {

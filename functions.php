@@ -194,6 +194,11 @@ function check_footer_copyright()
 if (is_admin()) {
     check_footer_copyright();
 }
+function nirvana_asset_version($relative_path, $fallback = '')
+{
+    $file = get_stylesheet_directory() . '/' . ltrim($relative_path, '/');
+    return file_exists($file) ? (string) filemtime($file) : $fallback;
+}
 //引入主题文件
 include('production.php');
 //自定义标题
@@ -336,15 +341,6 @@ function title_filter($where, $wp_query)
     return $where;
 }
 add_filter('posts_where', 'title_filter', 10, 2);
-if (array_key_exists('s', $_GET) && !is_admin()) {
-    add_action('wp_head', function () {
-        $s = isset($_GET['s']) ? esc_js(wp_unslash($_GET['s'])) : '';
-        echo '
-<script>
-function mounted_hook() {this.show_global_search();this.global_search_query = "' . $s . '";this.global_search_post = true;this.global_search_gallery = true;this.global_search();}</script>
-';
-    });
-}
 function pf_global_search($query_arg)
 {
     $query_arg['posts_per_page'] = 28;
@@ -1058,12 +1054,6 @@ function get_the_naved_content($content)
     return $content;
 }
 add_filter('the_content', 'get_the_naved_content');
-function enqueue_play_font() {
-    if (_opt('design_font') == "checked") {
-        wp_enqueue_style('font', get_stylesheet_directory_uri() . '/assets/minify/play_font.min.css');
-    }
-}
-add_action('wp_enqueue_scripts', 'enqueue_play_font');
 function pre_validate_comment_span(array $commentdata): array
 {
     if (! is_admin()) {

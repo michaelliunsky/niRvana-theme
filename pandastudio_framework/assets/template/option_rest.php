@@ -77,7 +77,7 @@ function wp_query_by_RestAPI($data)
 add_action('admin_menu', 'add_option_json_page');
 function add_option_json_page()
 {
-    add_menu_page(
+    $GLOBALS['pandastudio_option_hook'] = add_menu_page(
         'setting',
         '主题设置',
         'manage_options',
@@ -90,11 +90,7 @@ function add_option_json_page()
 
 function pandastudio_framework_create_json_option_page()
 {
-    wp_enqueue_media();
-    $adminColor = get_user_meta(get_current_user_id(), 'admin_color', true);
-    $supportColorArray = array('blue', 'coffee', 'ectoplasm', 'fresh', 'light', 'midnight', 'ocean', 'sunrise');
-    $color = in_array($adminColor, $supportColorArray) ? $adminColor : 'fresh';
-    echo '<script type="text/javascript" src="'.get_stylesheet_directory_uri().'/pandastudio_framework/assets/js/vue.js"></script><script type="text/javascript" src="'.get_stylesheet_directory_uri().'/pandastudio_framework/assets/js/element-ui.js"></script><link rel="stylesheet" type="text/css" href="'.get_stylesheet_directory_uri().'/pandastudio_framework/assets/css/'.$color.'.css"><link rel="stylesheet" type="text/css" href="'.get_stylesheet_directory_uri().'/pandastudio_framework/assets/css/rewrite.css"><link rel="stylesheet" type="text/css" href="'.get_stylesheet_directory_uri().'/pandastudio_framework/assets/css/font-awesome.css"><div id="vue_rest" class="wrap">';?><template><el-tabs v-model="tabIndex" v-loading="loading" v-show="show"><el-tab-pane v-for="tab in tabs" v-if="gear_show(tab.gear_name,tab.gear_value)"><span slot="label"><i :class="tab.icon" class="fa"></i> {{tab.title}}</span><el-form ref="form" :label-width="tab.labelWidth" style="padding-right: 15px;" onsubmit="return false;"><el-form-item v-for="component in tab.content" v-if="gear_show(component.gear_name,component.gear_value)"><span slot="label" v-html="component.label"></span>
+    ?><div id="vue_rest" class="wrap"><template><el-tabs v-model="tabIndex" v-loading="loading" v-show="show"><el-tab-pane v-for="tab in tabs" v-if="gear_show(tab.gear_name,tab.gear_value)"><span slot="label"><i :class="tab.icon" class="fa"></i> {{tab.title}}</span><el-form ref="form" :label-width="tab.labelWidth" style="padding-right: 15px;" onsubmit="return false;"><el-form-item v-for="component in tab.content" v-if="gear_show(component.gear_name,component.gear_value)"><span slot="label" v-html="component.label"></span>
                     <div v-if=" component.type == 'input' "><el-input size="small" v-model="component.value" :placeholder="component.placeholder"></el-input></div>
                     <div v-if=" component.type == 'textarea' "><el-input size="small" type="textarea" :rows="component.rows" v-model="component.value" :placeholder="component.placeholder"></el-input></div>
                     <div v-if=" component.type == 'inputNumber' "><el-input-number size="small" v-model="component.value" :min="component.min" :max="component.max" :step="component.step"></el-input-number></div>
@@ -147,6 +143,6 @@ function pandastudio_framework_create_json_option_page()
                     <div v-if=" component.type == 'clearData' "><el-button size="small" @click="clearData" icon="el-icon-delete" type="danger" :plain="true"></el-button></div>
                     <div class="form_decoration" v-html="component.decoration"></div>
                 </el-form-item><el-form-item :label-width="tab.labelWidth"><el-button size="small" type="primary" icon="el-icon-check" @click="updateOption" v-if="showSaveBtn(tab.content)">保存全部</el-button></el-form-item></el-form></el-tab-pane></el-tabs></template></div>
-<script type="text/javascript" src="<?php echo get_stylesheet_directory_uri() ?>/pandastudio_framework/assets/template/option_rest.js?version=<?php echo wp_get_theme()->get('Version') ?>"></script><?php
+<?php
 }?><?php
 ?>
