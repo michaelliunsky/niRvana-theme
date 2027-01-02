@@ -9,5 +9,5 @@
 		'wp-rich-text',
 		'wp-server-side-render'
 	),
-	'version' => '63dfc2f8d008b03e04c3'
+	'version' => 'dc7bba31b7680926a4f1'
 );

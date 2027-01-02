@@ -50,6 +50,7 @@
 		}
 	},
 	"style": "pandastudio-block-styles",
+	"editorStyle": "nirvana-font-awesome",
 	"supports": {
 		"html": false
 	}

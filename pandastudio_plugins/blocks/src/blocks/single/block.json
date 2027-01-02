@@ -15,6 +15,7 @@
 			"type": "string"
 		}
 	},
+	"editorStyle": "nirvana-font-awesome",
 	"supports": {
 		"align": [ "center" ],
 		"html": false

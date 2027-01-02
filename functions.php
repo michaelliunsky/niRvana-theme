@@ -199,10 +199,18 @@ function nirvana_asset_version($relative_path, $fallback = '')
     $file = get_stylesheet_directory() . '/' . ltrim($relative_path, '/');
     return file_exists($file) ? (string) filemtime($file) : $fallback;
 }
+function nirvana_register_font_awesome()
+{
+    wp_register_style('nirvana-font-awesome', get_stylesheet_directory_uri() . '/assets/css/fontawesome.css', array(), nirvana_asset_version('assets/css/fontawesome.css', wp_get_theme()->get('Version')));
+}
 function nirvana_enqueue_font_awesome()
 {
-    wp_enqueue_style('nirvana-font-awesome', get_stylesheet_directory_uri() . '/assets/css/fontawesome.css', array(), nirvana_asset_version('assets/css/fontawesome.css', wp_get_theme()->get('Version')));
+    if (!wp_style_is('nirvana-font-awesome', 'registered')) {
+        nirvana_register_font_awesome();
+    }
+    wp_enqueue_style('nirvana-font-awesome');
 }
+add_action('init', 'nirvana_register_font_awesome', 5);
 //引入主题文件
 include('production.php');
 //自定义标题
