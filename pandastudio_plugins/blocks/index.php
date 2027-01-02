@@ -69,12 +69,6 @@ add_action(
             false,
             filemtime(__DIR__ . '/build/style-index.css')
         );
-        wp_register_style(
-            'pandastudio-font-awesome',
-            get_stylesheet_directory_uri() . '/pandastudio_framework/assets/css/font-awesome.css',
-            false,
-            filemtime(get_template_directory() . '/pandastudio_framework/assets/css/font-awesome.css')
-        );
         $render_callbacks = array(
             'single'    => 'pandastudio_block_render_single',
             'gallery'   => 'pandastudio_block_render_gallery',
@@ -100,9 +94,16 @@ add_action(
     'enqueue_block_assets',
     function () {
         wp_enqueue_style('pandastudio-block-styles');
-        if (is_admin()) {
-            wp_enqueue_style('pandastudio-font-awesome');
-        }
+    }
+);
+add_action(
+    'enqueue_block_editor_assets',
+    function () {
+        nirvana_enqueue_font_awesome();
+        wp_add_inline_script('pandastudio-blocks', 'window.pandastudio_framework = ' . wp_json_encode(array(
+            'route' => esc_url_raw(rest_url()),
+            'nonce' => wp_create_nonce('wp_rest'),
+        )) . ';', 'before');
     }
 );
 function pandastudio_block_render_single($attributes)

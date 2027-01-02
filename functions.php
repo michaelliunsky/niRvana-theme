@@ -199,6 +199,10 @@ function nirvana_asset_version($relative_path, $fallback = '')
     $file = get_stylesheet_directory() . '/' . ltrim($relative_path, '/');
     return file_exists($file) ? (string) filemtime($file) : $fallback;
 }
+function nirvana_enqueue_font_awesome()
+{
+    wp_enqueue_style('nirvana-font-awesome', get_stylesheet_directory_uri() . '/assets/css/fontawesome.css', array(), nirvana_asset_version('assets/css/fontawesome.css', wp_get_theme()->get('Version')));
+}
 //引入主题文件
 include('production.php');
 //自定义标题
@@ -624,13 +628,6 @@ function SimPaled_send_email($parent_id, $comment)
         wp_mail($to, $subject, $message, $headers);
     }
 }
-function enable_threaded_comments()
-{
-    if (!is_admin()) {
-        wp_enqueue_script('comment-reply');
-    }
-}
-add_action('get_header', 'enable_threaded_comments');
 function panda_seo()
 {
     $postID = get_the_ID();

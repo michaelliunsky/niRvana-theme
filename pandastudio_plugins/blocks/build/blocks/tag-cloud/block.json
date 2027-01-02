@@ -49,10 +49,7 @@
       }
     }
   },
-  "style": [
-    "pandastudio-block-styles",
-    "pandastudio-font-awesome"
-  ],
+  "style": "pandastudio-block-styles",
   "supports": {
     "html": false
   }

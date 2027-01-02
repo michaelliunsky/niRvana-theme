@@ -13,9 +13,6 @@ function pf_framework_enqueue_admin_assets( $hook_suffix ) {
     $screen = get_current_screen();
     $is_meta_screen = $screen && in_array( $hook_suffix, array( 'post.php', 'post-new.php' ), true ) && ! $screen->is_block_editor() && is_array( $meta_screens ) && in_array( $screen->post_type, $meta_screens, true );
     if ( ! $is_option_page && ! $is_meta_screen ) {
-        if ( $screen && $screen->is_block_editor() ) {
-            wp_add_inline_script( 'pandastudio-blocks', 'window.pandastudio_framework = ' . wp_json_encode( pf_framework_admin_config() ) . ';', 'before' );
-        }
         return;
     }
     $framework_uri = get_stylesheet_directory_uri() . '/pandastudio_framework/assets';
@@ -29,7 +26,7 @@ function pf_framework_enqueue_admin_assets( $hook_suffix ) {
     wp_enqueue_script( 'nirvana-admin-element-ui', $framework_uri . '/js/element-ui.js', array( 'nirvana-admin-vue' ), nirvana_asset_version( 'pandastudio_framework/assets/js/element-ui.js', $version_fallback ), array( 'in_footer' => true ) );
     wp_enqueue_style( 'nirvana-admin-color', $framework_uri . '/css/' . $color . '.css', array(), nirvana_asset_version( 'pandastudio_framework/assets/css/' . $color . '.css', $version_fallback ) );
     wp_enqueue_style( 'nirvana-admin-rewrite', $framework_uri . '/' . $rewrite, array( 'nirvana-admin-color' ), nirvana_asset_version( 'pandastudio_framework/assets/' . $rewrite, $version_fallback ) );
-    wp_enqueue_style( 'nirvana-admin-font-awesome', $framework_uri . '/css/font-awesome.css', array( 'nirvana-admin-rewrite' ), nirvana_asset_version( 'pandastudio_framework/assets/css/font-awesome.css', $version_fallback ) );
+    nirvana_enqueue_font_awesome();
     if ( $is_option_page ) {
         global $wpdb;
         $category_selector = array();

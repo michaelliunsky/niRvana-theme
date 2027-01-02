@@ -81,6 +81,7 @@ add_action('wp_enqueue_scripts', function () use ($is_production, $theme_uri, $t
         return;
     }
     wp_enqueue_script('jquery');
+    wp_enqueue_script('comment-reply');
     if ($is_production) {
         wp_enqueue_style('niRvana', $theme_uri . '/assets/minify/app.min.css', array('nirvana-extend'), nirvana_asset_version('assets/minify/app.min.css', $theme_version));
         wp_enqueue_script('niRvana', $theme_uri . '/assets/minify/app.min.js', array('jquery'), nirvana_asset_version('assets/minify/app.min.js', $theme_version), array('in_footer' => true));
