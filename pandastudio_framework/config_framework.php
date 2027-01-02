@@ -11,7 +11,7 @@ function pf_framework_enqueue_admin_assets( $hook_suffix ) {
     global $meta_screens;
     $is_option_page = isset( $GLOBALS['pandastudio_option_hook'] ) && $hook_suffix === $GLOBALS['pandastudio_option_hook'];
     $screen = get_current_screen();
-    $is_meta_screen = $screen && in_array( $hook_suffix, array( 'post.php', 'post-new.php' ), true ) && ! $screen->is_block_editor() && is_array( $meta_screens ) && in_array( $screen->post_type, $meta_screens, true );
+    $is_meta_screen = $screen && in_array( $hook_suffix, array( 'post.php', 'post-new.php' ), true ) && is_array( $meta_screens ) && in_array( $screen->post_type, $meta_screens, true );
     if ( ! $is_option_page && ! $is_meta_screen ) {
         return;
     }
